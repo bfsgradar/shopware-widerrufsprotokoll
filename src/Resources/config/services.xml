@@ -12,5 +12,9 @@
             <argument type="service" id="Doctrine\DBAL\Connection"/>
             <tag name="console.command"/>
         </service>
+        <service id="Bfsgradar\Widerrufsprotokoll\WiderrufeController" public="true">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <tag name="controller.service_arguments"/>
+        </service>
     </services>
 </container>

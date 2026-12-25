@@ -1,0 +1,16 @@
+{
+    "base": "/bundles/bfsgradarwiderrufsprotokoll/administration/",
+    "entryPoints": {
+        "bfsgradar-widerrufsprotokoll": {
+            "css": [],
+            "dynamic": [],
+            "js": ["/bundles/bfsgradarwiderrufsprotokoll/administration/assets/widerrufe.js"],
+            "legacy": false,
+            "preload": []
+        }
+    },
+    "legacy": false,
+    "metadatas": {},
+    "version": ["7.1.0", 7, 1, 0],
+    "viteServer": null
+}

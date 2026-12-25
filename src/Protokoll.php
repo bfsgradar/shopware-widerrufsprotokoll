@@ -112,8 +112,8 @@ class Protokoll implements EventSubscriberInterface, ResetInterface
         // Die Vertragsnummer kommt vom Besucher und landet in der Administration: nur harmlose Zeichen, begrenzte Länge.
         $nr = mb_substr((string) preg_replace('/[^\p{L}\p{N} ._\/#-]/u', '', $this->vertrag), 0, 40);
         $text = $kunde
-            ? 'Widerruf zu Vertrag ' . $nr . ': Die Eingangsbestätigung an den Kunden wurde nicht verschickt. Bitte selbst senden (§ 356a Abs. 4 BGB). Angaben: bin/console bfsgradar:widerrufe'
-            : 'Widerruf zu Vertrag ' . $nr . ' ist eingegangen, die Mail an den Shop wurde aber nicht verschickt. Angaben: bin/console bfsgradar:widerrufe';
+            ? 'Widerruf zu Vertrag ' . $nr . ': Die Eingangsbestätigung an den Kunden wurde nicht verschickt. Bitte selbst senden (§ 356a Abs. 4 BGB). Angaben: Einstellungen > Erweiterungen > Widerrufe'
+            : 'Widerruf zu Vertrag ' . $nr . ' ist eingegangen, die Mail an den Shop wurde aber nicht verschickt. Angaben: Einstellungen > Erweiterungen > Widerrufe';
         try {
             $context->scope(Context::SYSTEM_SCOPE, fn (Context $c) => $this->notificationRepository->create([[
                 'id' => Uuid::randomHex(), 'status' => 'error', 'message' => $text, 'adminOnly' => false, 'requiredPrivileges' => ['order:read'],

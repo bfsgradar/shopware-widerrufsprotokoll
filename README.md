@@ -4,9 +4,14 @@ Shopware 6 bringt seit 6.7.9.0 ein Formular für den elektronischen Widerruf (§
 
 1. **Jeder Widerruf wird gespeichert, bevor Shopware die Mails verschickt**: Name, E-Mail-Adresse, Vertragsnummer, Kommentar, Eingangszeit.
 2. **Warnung in der Administration** (Glocke), wenn die Eingangsbestätigung an den Kunden oder die Mail an den Shop scheitert.
-3. **Liste und CSV** auf der Kommandozeile, mit Exit-Code für Cronjobs.
+3. **Liste in der Administration** unter Einstellungen → Erweiterungen → Widerrufe (seit 1.1.0), mit Filter und „Als bestätigt markieren“.
+4. **Liste und CSV** auf der Kommandozeile, mit Exit-Code für Cronjobs.
 
-*English: Shopware's built-in revocation form does not keep a list of requests, and a failed mail goes unnoticed. This plugin stores every request before the mails are sent, shows an Administration notification (in German) when a mail fails, and lists requests on the command line.*
+![Liste der Widerrufe in der Shopware-Administration mit Eingang, Name, Vertragsnummer, Kommentar und Stand der Bestätigung (Testdaten)](docs/liste.png)
+
+*English: Shopware's built-in revocation form does not keep a list of requests, and a failed mail goes unnoticed. This plugin stores every request before the mails are sent, shows an Administration notification (in German) when a mail fails, and lists all requests in the Administration (English and German) and on the command line.*
+
+*Not tested: asynchronous mail queues.*
 
 ## Einbau
 
@@ -16,6 +21,8 @@ bin/console plugin:refresh
 bin/console plugin:install --activate BfsgradarWiderrufsprotokoll
 bin/console cache:clear
 ```
+
+Update von 1.0.0: `composer update bfsgradar/shopware-widerrufsprotokoll`, `bin/console plugin:refresh`, `bin/console plugin:update BfsgradarWiderrufsprotokoll`, `bin/console assets:install`, `bin/console cache:clear`.
 
 Ohne Composer: Dateien nach `custom/plugins/BfsgradarWiderrufsprotokoll/` kopieren, dann ab `plugin:refresh` weiter. Den Button selbst schalten Sie in den Stammdaten ein, er ist ab Werk aus: [Anleitung](https://bfsgradar.de/ratgeber/widerrufsbutton-onlineshop?utm_source=github#shopware)
 
@@ -34,7 +41,7 @@ bin/console bfsgradar:widerrufe --loeschen-aelter-als=1095 # Tage; Frist nach Ih
 ## Grenzen
 
 - `uebergeben` heißt nicht zugestellt. Bei asynchronem Mailversand meldet das Plugin spätere Fehler der Warteschlange **nicht**.
-- Es gibt keine eigene Seite in der Administration, nur die Warnung. Sie erscheint für Benutzer mit dem Recht, Bestellungen zu lesen.
+- Warnung und Liste sehen Benutzer mit dem Recht, Bestellungen zu lesen. Zum Markieren braucht es das Recht, Bestellungen zu bearbeiten.
 - Bei `offen` ohne Fehler kommt keine Warnung. Lassen Sie deshalb `--offen` täglich per Cronjob laufen.
 - Das Plugin verschickt selbst keine Mails und ändert das Formular nicht. Kann es nicht speichern, läuft der Widerruf trotzdem normal weiter; der Fehler steht im Log.
 - Die Tabelle `bfsgradar_widerruf` enthält Kundendaten. Nehmen Sie sie in Datenschutzhinweise und Löschkonzept auf. Beim Deinstallieren wird sie gelöscht, außer Sie behalten die Daten (`--keep-user-data`). Es werden keine Daten an uns oder Dritte übertragen.
