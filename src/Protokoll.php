@@ -42,6 +42,14 @@ class Protokoll implements EventSubscriberInterface, ResetInterface
         ];
     }
 
+    public static function loeschen(Connection $connection, int $tage): int
+    {
+        return (int) $connection->executeStatement(
+            'DELETE FROM bfsgradar_widerruf WHERE eingang < :grenze',
+            ['grenze' => (new \DateTimeImmutable('-' . $tage . ' days', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')]
+        );
+    }
+
     public function reset(): void
     {
         $this->id = null;
@@ -107,13 +115,31 @@ class Protokoll implements EventSubscriberInterface, ResetInterface
         return $kunde;
     }
 
+    /** Hinweise haben in der Administration nur einen Text: Deutsch, wenn die Systemsprache Deutsch ist, sonst Englisch. */
+    private function deutsch(): bool
+    {
+        try {
+            $code = $this->connection->fetchOne('SELECT o.code FROM language l JOIN locale o ON o.id = l.locale_id WHERE l.id = UNHEX(:id)', ['id' => Defaults::LANGUAGE_SYSTEM]);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return str_starts_with((string) $code, 'de');
+    }
+
     private function warnen(bool $kunde, Context $context): void
     {
         // Die Vertragsnummer kommt vom Besucher und landet in der Administration: nur harmlose Zeichen, begrenzte Länge.
         $nr = mb_substr((string) preg_replace('/[^\p{L}\p{N} ._\/#-]/u', '', $this->vertrag), 0, 40);
-        $text = $kunde
-            ? 'Widerruf zu Vertrag ' . $nr . ': Die Eingangsbestätigung an den Kunden wurde nicht verschickt. Bitte selbst senden (§ 356a Abs. 4 BGB). Angaben: Einstellungen > Erweiterungen > Widerrufe'
-            : 'Widerruf zu Vertrag ' . $nr . ' ist eingegangen, die Mail an den Shop wurde aber nicht verschickt. Angaben: Einstellungen > Erweiterungen > Widerrufe';
+        if ($this->deutsch()) {
+            $text = $kunde
+                ? 'Widerruf zu Vertrag ' . $nr . ': Die Eingangsbestätigung an den Kunden wurde nicht verschickt. Bitte selbst senden (§ 356a Abs. 4 BGB). Angaben: Einstellungen > Erweiterungen > Widerrufe'
+                : 'Widerruf zu Vertrag ' . $nr . ' ist eingegangen, die Mail an den Shop wurde aber nicht verschickt. Angaben: Einstellungen > Erweiterungen > Widerrufe';
+        } else {
+            $text = $kunde
+                ? 'Revocation of contract ' . $nr . ': The acknowledgement to the customer was not sent. Please send it yourself. Details: Settings > Extensions > Revocation requests'
+                : 'Revocation of contract ' . $nr . ' was received, but the mail to the shop was not sent. Details: Settings > Extensions > Revocation requests';
+        }
         try {
             $context->scope(Context::SYSTEM_SCOPE, fn (Context $c) => $this->notificationRepository->create([[
                 'id' => Uuid::randomHex(), 'status' => 'error', 'message' => $text, 'adminOnly' => false, 'requiredPrivileges' => ['order:read'],

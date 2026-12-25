@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+    <card>
+        <title>Data retention</title>
+        <title lang="de-DE">Aufbewahrung</title>
+        <input-field type="bool">
+            <name>autoDelete</name>
+            <label>Delete old revocation requests automatically</label>
+            <label lang="de-DE">Alte Widerrufe automatisch löschen</label>
+            <helpText>Applies to all sales channels and runs once a day. Requests without a sent acknowledgement are deleted as well.</helpText>
+            <helpText lang="de-DE">Gilt für alle Verkaufskanäle und läuft einmal am Tag. Auch Widerrufe ohne verschickte Eingangsbestätigung werden gelöscht.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="int">
+            <name>retentionDays</name>
+            <label>Keep requests for this number of days</label>
+            <label lang="de-DE">Widerrufe so viele Tage aufbewahren</label>
+            <helpText>At least 30. With a smaller value nothing is deleted. Choose the period according to your own data retention policy.</helpText>
+            <helpText lang="de-DE">Mindestens 30. Bei einem kleineren Wert wird nichts gelöscht. Wählen Sie die Frist nach Ihrem Löschkonzept.</helpText>
+            <min>30</min>
+            <defaultValue>1095</defaultValue>
+        </input-field>
+    </card>
+</config>

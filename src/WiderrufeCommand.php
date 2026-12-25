@@ -11,7 +11,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-#[AsCommand(name: 'bfsgradar:widerrufe', description: 'Listet gespeicherte Widerrufe mit dem Stand der Eingangsbestätigung')]
+#[AsCommand(name: 'bfsgradar:widerrufe', description: 'Lists stored revocation requests / Listet gespeicherte Widerrufe')]
 class WiderrufeCommand extends Command
 {
     private const SPALTEN = ['id', 'eingang', 'vorname', 'nachname', 'email', 'vertrag', 'kommentar', 'mail_kunde', 'mail_shop'];
@@ -23,10 +23,10 @@ class WiderrufeCommand extends Command
 
     protected function configure(): void
     {
-        $this->addOption('offen', null, InputOption::VALUE_NONE, 'Nur Widerrufe ohne verschickte Eingangsbestätigung; Exit-Code 1, wenn es welche gibt (für Cronjobs)')
-            ->addOption('csv', null, InputOption::VALUE_NONE, 'Als CSV ausgeben')
-            ->addOption('erledigt', null, InputOption::VALUE_REQUIRED, 'ID eines Widerrufs, dessen Eingangsbestätigung Sie selbst gesendet haben')
-            ->addOption('loeschen-aelter-als', null, InputOption::VALUE_REQUIRED, 'Widerrufe löschen, die älter sind als diese Zahl von Tagen');
+        $this->addOption('offen', null, InputOption::VALUE_NONE, 'Only without acknowledgement, exit code 1 if there are any / Nur ohne Eingangsbestätigung, Exit-Code 1, wenn es welche gibt')
+            ->addOption('csv', null, InputOption::VALUE_NONE, 'Print as CSV / Als CSV ausgeben')
+            ->addOption('erledigt', null, InputOption::VALUE_REQUIRED, 'ID you acknowledged yourself / ID, deren Eingangsbestätigung Sie selbst gesendet haben')
+            ->addOption('loeschen-aelter-als', null, InputOption::VALUE_REQUIRED, 'Delete requests older than this number of days / Widerrufe löschen, die älter sind als diese Zahl von Tagen');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -35,24 +35,24 @@ class WiderrufeCommand extends Command
 
         if (($id = $input->getOption('erledigt')) !== null) {
             if (!preg_match('/^[0-9a-f]{32}$/', (string) $id)) {
-                $io->error('Ungültige ID.');
+                $io->error('Invalid ID. / Ungültige ID.');
 
                 return self::INVALID;
             }
             $n = $this->connection->executeStatement("UPDATE bfsgradar_widerruf SET mail_kunde = 'erledigt' WHERE id = UNHEX(:id)", ['id' => $id]);
-            $n ? $io->success('Als bestätigt markiert.') : $io->error('Nicht gefunden oder schon markiert.');
+            $n ? $io->success('Marked as acknowledged. / Als bestätigt markiert.') : $io->error('Not found or already marked. / Nicht gefunden oder schon markiert.');
 
             return $n ? self::SUCCESS : self::FAILURE;
         }
 
         if (($tage = $input->getOption('loeschen-aelter-als')) !== null) {
             if (!ctype_digit((string) $tage) || (int) $tage < 1) {
-                $io->error('Bitte eine Zahl ab 1 angeben.');
+                $io->error('Please enter a number of 1 or more. / Bitte eine Zahl ab 1 angeben.');
 
                 return self::INVALID;
             }
-            $n = $this->connection->executeStatement('DELETE FROM bfsgradar_widerruf WHERE eingang < :grenze', ['grenze' => (new \DateTimeImmutable('-' . (int) $tage . ' days', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s')]);
-            $io->success($n . ' Widerrufe gelöscht.');
+            $n = Protokoll::loeschen($this->connection, (int) $tage);
+            $io->success($n . ' deleted. / Widerrufe gelöscht: ' . $n);
 
             return self::SUCCESS;
         }
@@ -78,7 +78,7 @@ class WiderrufeCommand extends Command
             rewind($f);
             $output->write((string) stream_get_contents($f), false, OutputInterface::OUTPUT_RAW);
         } elseif ($rows === []) {
-            $io->success($offen ? 'Keine Widerrufe ohne Eingangsbestätigung.' : 'Noch keine Widerrufe gespeichert.');
+            $io->success($offen ? 'No requests without acknowledgement. / Keine Widerrufe ohne Eingangsbestätigung.' : 'No revocation requests stored yet. / Noch keine Widerrufe gespeichert.');
         } else {
             foreach ($rows as $r) {
                 $io->definitionList(...array_map(static fn (string $k, $v): array => [$k => OutputFormatter::escape((string) preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/', '', (string) $v))], array_keys($r), $r));
