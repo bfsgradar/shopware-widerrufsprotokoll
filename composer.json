@@ -1,0 +1,25 @@
+{
+    "name": "bfsgradar/shopware-widerrufsprotokoll",
+    "description": "Shopware 6: speichert jeden Widerruf aus dem eingebauten Formular (§ 356a BGB) und warnt in der Administration, wenn die Eingangsbestätigung nicht verschickt wurde. Stores every revocation request of the built-in form and alerts merchants when the acknowledgement mail fails.",
+    "type": "shopware-platform-plugin",
+    "license": "MIT",
+    "keywords": ["shopware", "shopware6", "widerrufsbutton", "widerruf", "356a BGB", "revocation", "withdrawal button"],
+    "homepage": "https://bfsgradar.de/ratgeber/widerrufsbutton-onlineshop#shopware",
+    "authors": [{ "name": "BFSG-Radar", "homepage": "https://bfsgradar.de" }],
+    "support": { "issues": "https://github.com/bfsgradar/shopware-widerrufsprotokoll/issues", "docs": "https://bfsgradar.de/ratgeber/widerrufsbutton-onlineshop#shopware" },
+    "require": {
+        "php": ">=8.2",
+        "shopware/core": ">=6.7.16 <6.8"
+    },
+    "extra": {
+        "shopware-plugin-class": "Bfsgradar\\Widerrufsprotokoll\\BfsgradarWiderrufsprotokoll",
+        "label": { "de-DE": "Widerrufsprotokoll", "en-GB": "Revocation request log" },
+        "description": {
+            "de-DE": "Speichert jeden Widerruf aus dem eingebauten Formular und warnt, wenn die Eingangsbestätigung nicht verschickt wurde.",
+            "en-GB": "Stores every revocation request of the built-in form and alerts you when the acknowledgement mail fails."
+        },
+        "manufacturerLink": { "de-DE": "https://bfsgradar.de", "en-GB": "https://bfsgradar.de" },
+        "supportLink": { "de-DE": "https://github.com/bfsgradar/shopware-widerrufsprotokoll/issues", "en-GB": "https://github.com/bfsgradar/shopware-widerrufsprotokoll/issues" }
+    },
+    "autoload": { "psr-4": { "Bfsgradar\\Widerrufsprotokoll\\": "src/" } }
+}
