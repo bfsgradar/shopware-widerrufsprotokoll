@@ -48,4 +48,4 @@ bin/console bfsgradar:widerrufe --loeschen-aelter-als=1095 # Tage; Frist nach Ih
 - Das automatische Löschen gilt für alle Verkaufskanäle, braucht mindestens 30 Tage Frist und laufende geplante Aufgaben (Scheduled Tasks) in Shopware. Es löscht auch Widerrufe ohne Eingangsbestätigung.
 - Die Tabelle `bfsgradar_widerruf` enthält Kundendaten. Nehmen Sie sie in Datenschutzhinweise und Löschkonzept auf. Beim Deinstallieren wird sie gelöscht, außer Sie behalten die Daten (`--keep-user-data`). Es werden keine Daten an uns oder Dritte übertragen.
 
-Getestet am 26.12.2026 mit Shopware 6.7.17.0 und PHP 8.2, synchroner Mailversand. Benötigt mindestens 6.7.16, weil ältere Versionen die nötigen Angaben zur Mail nicht liefern. Zuerst in einer Testumgebung einrichten. MIT-Lizenz, keine Rechtsberatung.
+Getestet am 26.12.2026 mit Shopware 6.7.16.0, 6.7.17.0 und 6.7.17.1 und PHP 8.2, synchroner Mailversand; die Seite in der Administration im Browser mit 6.7.17.0. Benötigt mindestens 6.7.16, weil ältere Versionen die nötigen Angaben zur Mail nicht liefern. Zuerst in einer Testumgebung einrichten. MIT-Lizenz, keine Rechtsberatung.
